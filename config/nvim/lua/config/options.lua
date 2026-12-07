@@ -69,6 +69,14 @@ opt.wildoptions = "pum"
 
 opt.previewheight = 1
 
+-- Python provider (needed by pynvim plugins like Coqtail). Set up with:
+--   python3 -m venv "$(nvim --headless -c 'echo stdpath("data")' +qa)/venv"
+--   <that venv>/bin/python3 -m pip install pynvim
+local py3 = vim.fn.stdpath("data") .. "/venv/bin/python3"
+if vim.fn.executable(py3) == 1 then
+  vim.g.python3_host_prog = py3
+end
+
 -- Use silver searcher if present
 if vim.fn.executable("ag") == 1 then
   opt.grepprg = "ag --nogroup --nocolor"

@@ -15,7 +15,17 @@ local set_file_types = augroup("set_file_types", { clear = true })
 autocmd({ "BufRead", "BufNewFile" }, { group = set_file_types, pattern = "*.smt", command = "set filetype=lisp" })
 autocmd({ "BufRead", "BufNewFile" }, { group = set_file_types, pattern = "*.rkt", command = "set filetype=racket" })
 autocmd({ "BufRead", "BufNewFile" }, { group = set_file_types, pattern = "*.html", command = "set filetype=htmlm4" })
-autocmd({ "BufRead", "BufNewFile" }, { group = set_file_types, pattern = "*.v", command = "set filetype=verilog" })
+-- `*.v` is ambiguous between Verilog and Coq, so leave it to Neovim's built-in
+-- content heuristic (`vim.filetype.detect.v`) rather than forcing verilog --
+-- forcing it here would break Coqtail. The heuristic falls back to the `v`
+-- filetype when it cannot tell; treat that as verilog.
+autocmd("FileType", {
+  group = set_file_types,
+  pattern = "v",
+  callback = function()
+    vim.bo.filetype = "verilog"
+  end,
+})
 
 -- Disable TeX autoindent
 local disable_tex_indent = augroup("disable_tex_indent", { clear = true })
