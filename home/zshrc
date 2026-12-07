@@ -41,8 +41,8 @@ zstyle ':completion:*:git-checkout:*' sort false
 zstyle ':completion:*:descriptions' format '[%d]'
 zstyle ':completion:*' menu no   # Match for unambiguous prefixes
 zstyle ':completion:*' list-suffixes zstyle ':completion:*' expand prefix suffix 
-zstyle ':fzf-tab:*' fzf-flags --color=fg:1,fg+:2 --bind=tab:accept
-zstyle ':fzf-tab:*' fzf-command ftb-tmux-popup
+# zstyle ':fzf-tab:*' fzf-flags --color=fg:1,fg+:2 --bind=tab:accept
+# zstyle ':fzf-tab:*' fzf-command ftb-tmux-popup
 
 # Colorize CLI ouputs
 export CLICOLOR=1
@@ -102,6 +102,28 @@ alias gcb="git checkout -b"
 alias gsw="git switch"
 alias gp="git push"
 alias gds="git diff --staged"
+alias gfa="git fetch --all --prune"
+alias gcm="git checkout main"
+
+pr-worktree() {
+  setopt local_options no_unset pipe_fail
+  local pr="${1:?usage: pr-worktree <PR number>}"
+  local branch
+  branch=$(gh pr view "$pr" --json headRefName -q .headRefName)
+  local wt
+  wt=$(git worktree list | awk -v b="$branch" '$0 ~ "\\[" b "\\]" {print $1}')
+  if [[ -z "$wt" ]]; then
+    echo "No worktree found for PR #$pr (branch: $branch)" >&2
+    return 1
+  fi
+  cd "$wt"
+}
+alias gwt=pr-worktree
+alias gwl="git worktree list"
+alias gwr="git worktree remove"
+alias gwu="git worktree unlock"
+alias worktree-cleanup="~/.local/bin/git-worktree-gc"
+
 
 # Aliases
 alias e="vim"
@@ -113,5 +135,11 @@ alias cb="cargo build"
 alias cba="cargo build --all"
 alias cr="cargo run"
 alias cfa="cargo fmt --all"
+alias ccl="cargo clippy"
+
+alias claude2="CLAUDE_CONFIG_DIR=~/.claude-rn224 claude"
+alias claude3="CLAUDE_CONFIG_DIR=~/.claude-rn202 claude"
 
 # zprof
+
+source /Users/rachitnigam/.docker/init-zsh.sh || true # Added by Docker Desktop
